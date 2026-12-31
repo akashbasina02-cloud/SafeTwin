@@ -11,6 +11,8 @@
 ![Python](https://img.shields.io/badge/Python-ML-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Simulation](https://img.shields.io/badge/scope-software_only-FF657A?style=for-the-badge)
 
+# [▶ Launch live demo](https://akashbasina02-cloud.github.io/SafeTwin/)
+
 [Project overview](#project-overview) · [Factory environments](#factory-environments) · [Simulation walkthrough](#simulation-walkthrough) · [ML validation](#machine-learning-validation) · [Run locally](#run-locally)
 
 </div>
@@ -128,8 +130,12 @@ Training uses fixed independent random seeds for training, held-out and shifted 
 | `train.py` | Synthetic data generation and supervised model training |
 | `ai-model.js`, `ai.js` | Learned parameters and in-browser inference |
 | `model-card.json` | Reproducible synthetic evaluation and limitations |
+| `verify.test.cjs` | Automated simulation and ML inference regression checks |
 
 ## Verification
+
+**Automated regression tests:** `node --test verify.test.cjs` (Node.js 20+). All 11 tests passed, covering both facility networks, threshold boundaries, normalized input limits, each guided scenario's deterministic production loss and restoration, bounded queues, and browser-model inference. Test fixtures are schematic component labels, not validation of real equipment or 3D rendering.
+
 
 The eight guided scenarios were tested for nominal operation, failure-driven production loss and restoration. Browser checks covered component editing, red danger rendering, both facility environments, timeline rewind and thermal-pattern classification.
 
