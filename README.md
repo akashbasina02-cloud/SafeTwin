@@ -18,7 +18,9 @@
 
 # [▶ Launch live demo](https://akashbasina02-cloud.github.io/SafeTwin/)
 
-[Project overview](#project-overview) · [Factory environments](#factory-environments) · [Simulation walkthrough](#simulation-walkthrough) · [Scenario reports](#reproducible-scenario-reports) · [ML validation](#machine-learning-validation) · [Run locally](#run-locally)
+[![Explore: Real sensor AI research lab](https://img.shields.io/badge/Explore-Real%20sensor%20AI%20lab-E052A9?style=for-the-badge)](https://akashbasina02-cloud.github.io/SafeTwin/hydraulic-lab.html)
+
+[Project overview](#project-overview) · [Factory environments](#factory-environments) · [Simulation walkthrough](#simulation-walkthrough) · [Scenario reports](#reproducible-scenario-reports) · [ML validation](#machine-learning-validation) · [Measured sensor research](#measured-hydraulic-sensor-research) · [Run locally](#run-locally)
 
 </div>
 
@@ -30,7 +32,7 @@ SafeTwin is an interactive educational software prototype for exploring factory 
 
 Unlike a monitoring-only dashboard, SafeTwin lets visitors explore the factory, inspect individual components, change fictional operating conditions, run a simulation, and see how its effects propagate.
 
-> **Scope:** All geometry, process conditions, equipment IDs, simulation outputs and ML data are fictional. SafeTwin is not a validated physical replica, an industrial safety assessment tool, or a controller for real machinery. No IoT hardware or real equipment integration is included.
+> **Scope:** The factory geometry, process conditions, equipment IDs, simulation outputs and original simulation classifier training data are fictional. The new, separate hydraulic research lab uses measured experimental data. SafeTwin is not a validated physical replica, an industrial safety assessment tool, or a controller for real machinery. No IoT hardware or real equipment integration is included.
 
 ## Factory environments
 
@@ -119,6 +121,50 @@ Held-out macro F1: **0.863**. The shifted test deliberately changes the feature 
 
 See [model-card.json](model-card.json) for the exact test results, confusion matrices, class metrics and limitations.
 
+## Measured hydraulic sensor research
+
+[**Open the interactive Industrial AI Research Lab**](https://akashbasina02-cloud.github.io/SafeTwin/hydraulic-lab.html)
+
+The research lab adds a completely separate, reproducible machine-learning pipeline for pump leakage severity on **actual measured hydraulic test-rig data**, not the fictional production lines. It classifies current condition; it does not predict time to failure or control equipment.
+
+| Data / protocol | Value |
+| --- | --- |
+| Source | [UCI Condition Monitoring of Hydraulic Systems](https://doi.org/10.24432/C5CW21), CC BY 4.0 |
+| Observations | 2,205 × 60-second cycles |
+| Features | 24 statistics (mean, std, min, max) from 6 physical sensor channels |
+| Labels | No leakage, weak leakage, severe leakage |
+| Training | 1,353 cycles / 28 equipment-setting groups |
+| Validation | 539 cycles / 10 groups |
+| Held-out test | 313 cycles / 10 groups |
+
+Groups are exact combinations of the *other* controlled component settings (cooler, valve, accumulator); no group appears in more than one partition. GroupShuffleSplit seeds 42 and 43 are fixed. Fit preprocessing and models on training only; select the winner using validation macro F1 only. Test observations are not used to tune the model or novelty threshold. This is a laboratory benchmark, not external plant validation; cycles within the rig can be correlated.
+
+| Model | Validation macro F1 | Test macro F1 | Test accuracy |
+| --- | ---: | ---: | ---: |
+| Majority baseline | 0.255 | 0.175 | 35.5% |
+| **Logistic regression** | **0.967** | **0.984** | **98.4%** |
+| Decision tree | 0.890 | 0.864 | 87.2% |
+| Random forest | 0.904 | 0.884 | 89.1% |
+
+The browser runs the exported selected classifier on 12 evenly sampled held-out experiments, compares predictions with measured labels, graphs the six 60-second sensor traces (per-second means), and displays local log-odds contributions, global grouped permutation importance, confusion matrices and per-class precision/recall/F1. It does not treat scores as calibrated probabilities.
+
+The experimental robust-deviation novelty detector (healthy-training median and scale; validation 95th percentile threshold) obtained **0.772 ROC-AUC, 70.0% precision and 20.8% recall** on the held-out set. Its low recall is an important limitation: it should not be relied on for detection, operational decisions or safety. This benchmark does not validate SafeTwin’s virtual machinery or imply future industrial performance.
+
+### Reproduce the measured benchmark
+
+Download the original ZIP from the [official UCI repository](https://archive.ics.uci.edu/dataset/447/condition%20monitoring%20of%20hydraulic%20systems). SHA-256: `24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2`.
+
+```bash
+python -m pip install -r requirements-ml.txt
+python hydraulic_train.py path/to/condition-monitoring-of-hydraulic-systems.zip
+node --test hydraulic.test.cjs
+python -m http.server 8000
+```
+
+Open <http://localhost:8000/hydraulic-lab.html>. The JSON is generated by training, not hand-entered. Browser inference and Python outputs agree on all 12 included test examples. Raw full archive is not bundled. [Training script](hydraulic_train.py) · [Exported evidence](hydraulic-model.json) · [Inference implementation](hydraulic-inference.js) · [Tests](hydraulic.test.cjs).
+
+**Data credit:** Helwig, N., Pignanelli, E., & Schütze, A. (2015). Condition monitoring of hydraulic systems [Dataset]. UCI Machine Learning Repository. DOI: 10.24432/C5CW21. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Derived per-cycle statistics and per-second sensor averages are included with attribution.
+
 ## Run locally
 
 No build or API keys needed. Clone this repository:
@@ -173,7 +219,7 @@ Earlier browser checks covered component editing, red danger rendering, both fac
 ### Future development
 
 - Validated equipment geometry and production data from an authorized industrial source.
-- Sensor time-series models trained and evaluated on independent real-world datasets.
+- Further evaluation on independent rigs and real operational datasets, including temporal forecasting and calibrated uncertainty.
 - More detailed process physics, uncertainty, finite buffer behavior and matched baseline comparisons.
 
 ---
