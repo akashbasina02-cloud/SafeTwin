@@ -1,0 +1,25 @@
+name: Verify SafeTwin
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check browser JavaScript syntax
+        run: |
+          for filename in model.js custom-model.js production.js ai-model.js ai.js report.js app.js studio.js; do
+            node --check "$filename"
+          done
+      - name: Test deterministic simulation, reporting and UI wiring
+        run: node --test verify.test.cjs ui-smoke.test.cjs
