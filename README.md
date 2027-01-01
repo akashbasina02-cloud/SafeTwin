@@ -1,6 +1,11 @@
 <div align="center">
 
 # SafeTwin
+
+<p align="center"><a href="https://akashbasina02-cloud.github.io/SafeTwin/"><img src="readme-overview.svg" width="100%" alt="SAFETWIN 3.1: 20 Machine twins; 08 Fault scenarios; 18 Tests passed"/></a></p>
+
+[![Try: Live demo](https://img.shields.io/badge/Try-Live%20demo-16A085?style=for-the-badge)](https://akashbasina02-cloud.github.io/SafeTwin/) [![Inspect: Reproduce reports](https://img.shields.io/badge/Inspect-Reproduce%20reports-7C3AED?style=for-the-badge)](report.js) [![CI: Verified run](https://img.shields.io/badge/CI-Verified%20run-DB2777?style=for-the-badge)](https://github.com/akashbasina02-cloud/SafeTwin/actions/runs/53114537527)
+
 ### AI-powered factory-wide process digital twin
 
 **Predict. Simulate. Prevent.**
