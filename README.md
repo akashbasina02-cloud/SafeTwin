@@ -2,15 +2,15 @@
 
 # SafeTwin
 
-<p align="center"><a href="https://akashbasina02-cloud.github.io/SafeTwin/"><img src="readme-overview.svg" width="100%" alt="SAFETWIN 3.1: 20 Machine twins; 08 Fault scenarios; 18 Tests passed"/></a></p>
+<p align="center"><a href="https://akashbasina02-cloud.github.io/SafeTwin/"><img src="readme-overview.svg" width="100%" alt="SAFETWIN 3.2: 20 Machine twins; 08 Fault scenarios; 26 regression tests"/></a></p>
 
-[![Try: Live demo](https://img.shields.io/badge/Try-Live%20demo-16A085?style=for-the-badge)](https://akashbasina02-cloud.github.io/SafeTwin/) [![Inspect: Reproduce reports](https://img.shields.io/badge/Inspect-Reproduce%20reports-7C3AED?style=for-the-badge)](report.js) [![CI: Verified run](https://img.shields.io/badge/CI-Verified%20run-DB2777?style=for-the-badge)](https://github.com/akashbasina02-cloud/SafeTwin/actions/runs/53114537527)
+[![Try: Live demo](https://img.shields.io/badge/Try-Live%20demo-16A085?style=for-the-badge)](https://akashbasina02-cloud.github.io/SafeTwin/) [![Inspect: Reproduce reports](https://img.shields.io/badge/Inspect-Reproduce%20reports-7C3AED?style=for-the-badge)](report.js) [![Verify SafeTwin](https://github.com/akashbasina02-cloud/SafeTwin/actions/workflows/verify.yml/badge.svg)](https://github.com/akashbasina02-cloud/SafeTwin/actions/workflows/verify.yml)
 
 ### AI-powered factory-wide process digital twin
 
 **Predict. Simulate. Prevent.**
 
-![Version](https://img.shields.io/badge/version-3.1-18BFA0?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-3.2-18BFA0?style=for-the-badge)
 ![WebGL](https://img.shields.io/badge/WebGL-3D-7E57C2?style=for-the-badge)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![Python](https://img.shields.io/badge/Python-ML-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -148,6 +148,10 @@ Groups are exact combinations of the *other* controlled component settings (cool
 
 The browser runs the exported selected classifier on 12 evenly sampled held-out experiments, compares predictions with measured labels, graphs the six 60-second sensor traces (per-second means), and displays local log-odds contributions, global grouped permutation importance, confusion matrices and per-class precision/recall/F1. It does not treat scores as calibrated probabilities.
 
+### Interactive measured-sensor replay (v3.2)
+
+Open the research lab, choose any of the 12 held-out cycles, then use **Restart**, **Play/Pause**, **+1 s**, seek or 1×/2×/4× playback to watch the recorded per-second samples. Six synchronized readouts expose the exact recorded averages and the chosen chart reveals only the prefix through the current second, on a fixed full-trace scale. Changing cycles resets the replay to its full record; changing sensor retains the replay position. The original classifier continues to use all 60 seconds of features and is **not** an online partial-cycle predictor. The replay is a repeatable archive playback, not a live equipment feed.
+
 The experimental robust-deviation novelty detector (healthy-training median and scale; validation 95th percentile threshold) obtained **0.772 ROC-AUC, 70.0% precision and 20.8% recall** on the held-out set. Its low recall is an important limitation: it should not be relied on for detection, operational decisions or safety. This benchmark does not validate SafeTwin’s virtual machinery or imply future industrial performance.
 
 ### Reproduce the measured benchmark
@@ -200,6 +204,9 @@ Training uses fixed independent random seeds for training, held-out and shifted 
 | `train.py` | Synthetic data generation and supervised model training |
 | `ai-model.js`, `ai.js` | Learned parameters and in-browser inference |
 | `model-card.json` | Reproducible synthetic evaluation and limitations |
+| `hydraulic-replay.js`, `hydraulic-lab.js` | Recorded sensor replay, synchronized readings, and measured model evidence |
+| `hydraulic.test.cjs`, `hydraulic-replay.test.cjs` | Numerical parity and exact archive replay checks |
+| `browser.spec.cjs`, `playwright.config.cjs` | Chromium browser coverage of software WebGL, Canvas fallback and the measured lab |
 | `verify.test.cjs`, `ui-smoke.test.cjs` | Model and report regression checks; entry-point and UI event wiring with a schematic DOM fixture |
 | `.github/workflows/verify.yml` | Automated syntax and test checks on push and pull request |
 
@@ -208,18 +215,25 @@ Training uses fixed independent random seeds for training, held-out and shifted 
 **Automated regression suite** (Node.js 20+):
 
 ```bash
-node --test verify.test.cjs ui-smoke.test.cjs
+npm test
 ```
 
-All 18 tests passed locally on Node.js 24. They cover facility networks, thresholds, all eight guided scenario loss/restoration cases, bounded queues, classifier inference, full deterministic report timelines in both facilities, scheduled diagnostic observations, exact CSV rows, rejected malformed configurations, replay mismatch detection and actual application event-handler wiring with a schematic DOM fixture. The latter validates run/export/recovery/reset state and downloaded contents, not real browser rendering or WebGL. The same suite is configured for GitHub Actions; see the repository's Actions tab for remote execution status.
+The 26 regression tests cover the original facility networks, all eight guided scenarios, deterministic report/export replay, UI wiring, measured classifier parity, and exact archive playback for all 12 included cycles × 60 seconds × 6 channels (4,320 readings). Replay tests reject nonfinite positions and malformed traces rather than manufacturing readings.
 
+**Real browser integration tests** (Chromium installed through Playwright):
 
-Earlier browser checks covered component editing, red danger rendering, both facility environments, timeline rewind and thermal-pattern classification. The new reporting controls have been exercised through the DOM fixture; visual browser verification of these new controls remains a deployment check.
+```bash
+npm ci
+npx playwright install chromium
+npm run test:browser
+```
+
+Three independent browser scenarios exercise the actual WebGL rendering path using software SwiftShader (not physical GPU certification), assembled/exploded geometry and facility switching, a forced WebGL-unavailable Canvas fallback with non-empty rendered pixels, and the interactive measured replay including six readouts, controls and model predictions. GitHub Actions runs both regression and browser jobs. Browser-specific dependencies are for testing only; the static live website requires no npm install. Check the current [CI run history](https://github.com/akashbasina02-cloud/SafeTwin/actions/workflows/verify.yml) for remote results.
 
 ### Future development
 
 - Validated equipment geometry and production data from an authorized industrial source.
-- Further evaluation on independent rigs and real operational datasets, including temporal forecasting and calibrated uncertainty.
+- Further evaluation on independent rigs and real operational datasets, including temporal forecasting and calibrated uncertainty. The current hydraulic dataset labels condition rather than remaining time to breakdown; no remaining useful life or failure-time estimate is claimed.
 - More detailed process physics, uncertainty, finite buffer behavior and matched baseline comparisons.
 
 ---
